@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>���������� ������� ��� ���������� � ��������� CAE � CPE</title>
+
+  <!-- Essential CDN Libraries -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: 'hsl(220, 70%, 95%)',
+              100: 'hsl(220, 70%, 85%)',
+              200: 'hsl(220, 70%, 75%)',
+              300: 'hsl(220, 70%, 65%)',
+              400: 'hsl(220, 70%, 55%)',
+              500: 'hsl(220, 70%, 40%)',
+              600: 'hsl(220, 70%, 35%)',
+              700: 'hsl(220, 70%, 25%)',
+              800: 'hsl(220, 70%, 15%)',
+              900: 'hsl(220, 70%, 10%)'
+            },
+            accent: {
+              50: 'hsl(20, 90%, 95%)',
+              100: 'hsl(20, 90%, 85%)',
+              200: 'hsl(20, 90%, 75%)',
+              300: 'hsl(20, 90%, 65%)',
+              400: 'hsl(20, 90%, 60%)',
+              500: 'hsl(20, 90%, 55%)',
+              600: 'hsl(20, 90%, 50%)',
+              700: 'hsl(20, 90%, 40%)',
+              800: 'hsl(20, 90%, 30%)',
+              900: 'hsl(20, 90%, 20%)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+
+  <!-- Preline UI Components -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/preline@2.0.3/dist/preline.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/preline@2.0.3/dist/preline.js"></script>
+
+  <!-- Custom Styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    .btn-interactive {
+      transition: all 0.2s ease-out;
+    }
+    
+    .btn-interactive:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    .btn-interactive:active {
+      transform: scale(0.95);
+    }
+
+    .card-interactive {
+      transition: all 0.3s ease-out;
+      border: 1px solid transparent;
+      --border-lightness: 40%;
+    }
+
+    .dark .card-interactive {
+      --border-lightness: 60%;
+    }
+
+    .card-interactive:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      filter: brightness(0.98);
+    }
+    
+    /* Primary colored cards */
+    .card-interactive[class*="primary"]:hover,
+    .card-interactive[class*="white"]:hover,
+    .card-interactive[class*="gray-"]:hover {
+      border-color: hsl(220, 70%, var(--border-lightness));
+    }
+    
+    /* Accent colored cards */
+    .card-interactive[class*="accent"]:hover {
+      border-color: hsl(20, 90%, var(--border-lightness));
+    }
+
+    .dark .card-interactive:hover {
+      filter: brightness(1.05);
+    }
+  </style>
+
+  <!-- Dark Mode Toggle Script -->
+  <script>
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('sunIcon').style.display = isDark ? 'block' : 'none';
+      document.getElementById('moonIcon').style.display = isDark ? 'none' : 'block';
+    }
+  </script>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+  <!-- Citation System Script -->
+  <script>
+    function initCitationSystem() {
+      let i = 1, map = new Map();
+      document.querySelectorAll('[data-ref]').forEach(el => {
+        if (el.dataset.citationProcessed) return;
+        const raw = (el.getAttribute('data-ref')||'').trim();
+        if (!raw) return;
+
+        const parts = raw.split('|');
+        const url = parts[0].trim();
+        const idx = (parts[1]||'').trim() || map.get(raw) || (map.set(raw, String(i)), String(i++));
+
+        if (!el.textContent || !el.textContent.trim()) { el.dataset.citationProcessed = 'true'; return; }
+
+        const btn = document.createElement('sup'); btn.textContent = String(idx);
+        Object.assign(btn.style, { fontSize:'8px', color:'#fff', cursor:'pointer', top: '1px', fontWeight:'bold', backgroundColor:'#0284c7', borderRadius:'50%', transition:'all .15s', userSelect:'none', minWidth:'19px', height:'19px', marginLeft:'6px', display:'inline-flex', alignItems:'center', justifyContent:'center', boxShadow:'0 1px 3px rgba(0,0,0,.2)', lineHeight:'1'});
+        btn.addEventListener('mouseenter', ()=> Object.assign(btn.style, { backgroundColor:'#0369a1', transform:'scale(1.12)' }));
+        btn.addEventListener('mouseleave', ()=> Object.assign(btn.style, { backgroundColor:'#0284c7', transform:'scale(1)' }));
+        btn.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); window.open(url, '_blank'); });
+
+        el.appendChild(btn); el.dataset.citationProcessed = 'true';
+      });
+    }
+  </script>
+
+  <!-- Progress bar -->
+  <div class="fixed top-0 left-0 h-1 bg-primary-500 dark:bg-primary-400 z-[60] transition-all duration-300 ease-out" id="progressBar"></div>
+
+  <!-- Floating Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur bg-gray-50/90 dark:bg-gray-900/90 border-b border-primary-500/20 dark:border-primary-600/20">
+    <nav class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-primary-700 dark:text-primary-300">���������� � CAE � CPE</h1>
+        
+        <div class="flex items-center space-x-6">
+          <a href="#home" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">�������</a>
+          <a href="#online-tests" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">�����</a>
+          <a href="#vocabulary" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">�������</a>
+          <a href="#grammar" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">����������</a>
+          <a href="#flashcards" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">��������</a>
+          <a href="#apps" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">����������</a>
+          <a href="#conclusion" class="btn-interactive text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 transition-colors">����������</a>
+          
+          <button onclick="toggleDarkMode()" class="btn-interactive p-2 rounded-lg bg-primary-100 dark:bg-primary-800 text-primary-600 dark:text-primary-300 hover:bg-primary-200 dark:hover:bg-primary-700 transition-all">
+            <i data-lucide="sun" id="sunIcon" class="w-5 h-5" style="display:none;"></i>
+            <i data-lucide="moon" id="moonIcon" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="min-h-screen">
+    <!-- Hero Section -->
+    <section id="home" class="py-40 bg-primary-50/50 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-5xl mx-auto px-6">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl md:text-5xl font-bold mb-6 text-primary-700 dark:text-primary-300">
+            ���������� ������� ��� ���������� � ��������� CAE � CPE
+          </h2>
+          <p class="text-xl text-gray-700 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            ����������� �������� ���������� ������-��������, ������� ������������� �����, ��������� ���������� � ������� ��������� ��� ��������������� ���������� � ������������� ��������� Cambridge Advanced English (CAE) � Certificate of Proficiency in English (CPE)
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-center mt-16">
+          <div class="space-y-6">
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed" data-ref="https://www.academia.edu/36314661/Longman_Grammar_and_Vocabulary_for_CAE_and_CPE|3">
+              ��� ������� ���������� �������� ������� ���������� � ���������, ������� �������������� ��������� � �������, ������� ����������� ����������� �� CAE � CPE. ��������� ������������� ���������������� ���������� � ������������ ������ �� ����� � �������� ������������� �����.
+            </p>
+
+            <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+              <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://fliphtml5.com/zvyw/rnmf/Longman-Grammar_and_Vocabulary_for_Cambridge_Advanced_and_Proficiency/|5">
+                <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+                ������ ������ ����� ����� ���������� ����, ��� ��������� ����������� ����� �������� � ���������� � ��������
+              </p>
+            </div>
+          </div>
+          
+          <img
+            src="https://cdn.qwenlm.ai/f53de1ee-c4a2-4a18-a235-56aab6a77ceb/b54b20e8-477b-43a1-85cf-6a13f9353a1f/c91379ae-e579-45db-835a-b08e68019ffb.png?key=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZXNvdXJjZV91c2VyX2lkIjoiZjUzZGUxZWUtYzRhMi00YTE4LWEyMzUtNTZhYWI2YTc3Y2ViIiwicmVzb3VyY2VfaWQiOiJiNTRiMjBlOC00NzdiLTQzYTEtODVjZi02YTEzZjkzNTNhMWYiLCJyZXNvdXJjZV9jaGF0X2lkIjpudWxsfQ.XUXklV5BAHK_a7ygdOiWICJSEfK9wPYI5POnwNrngYw"
+            alt="�� ����� ���� ���������� �������� ������� ����������� ����� Cambridge Advanced English (CAE) � ������������ ����������, ������������� ������� ���������������� �������. �� �������� ����� ��������� 'Reading' � 'Writing', � ����� ������� �������� � ����������� ���������� �������. ������ �� �������� ��������� ������� � �������, ������������ ��������� ������-������������ � �������� ��������� ������� � �������� ������ ������. ��� ��������� ����� ������ ������ � �������� '���������' �� ������� ����. � ������ ������ ���� ���������� ��������� ������ Quizlet � ��������� ����������. ����� �������� �������: ����� ������� (hex #1e40af) ��� ��������, ����� ���, ������-����� �������� (hex #f3f4f6). ���������� ����� ������������, ��� ��������������� ��������, � �������� �� ��������������� �������� ���������� � ��������."
+            class="w-full rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Online Practice Tests Section -->
+    <section id="online-tests" class="py-20 bg-white/80 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold mb-8 text-primary-700 dark:text-primary-300 text-center">
+          ������-����� ��� ��������
+        </h2>
+        <p class="text-center text-gray-700 dark:text-gray-300 mb-12 text-lg max-w-3xl mx-auto">
+          ������������� ������-�����, ����������� ������ ����������� ��������� CAE � CPE, ��������� ������������ ������ � ��������, ����������� ������������ � ��������� ��������
+        </p>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="file-text" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-primary-700 dark:text-primary-300" data-ref="https://www.scribd.com/document/562639307/CAE-Practice-Tests-Plus-2-With-Key-Full|1">CAE Practice Tests Plus 2</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ������ ����� ������ � ������� ��� ��������������� �������� ����������� � ������� ������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="type" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-primary-700 dark:text-primary-300" data-ref="https://www.scribd.com/document/923058806/CAE-Open-Cloze-Practice-Test-flojoe|2">Open Cloze Practice Test</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ������������ ���� �� ����� 'Open Cloze' � ���������� ������������ � �������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="book-open" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-primary-700 dark:text-primary-300" data-ref="https://es.scribd.com/doc/253833340/CAE-Practice-Tests-Plus|21">CAE Practice Tests Plus</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              �������������� ����� ������ � ����������� ��� ����������� Cambridge Certificate
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="clipboard-list" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-accent-700 dark:text-accent-300" data-ref="https://www.scribd.com/document/626248136/CPE-practice-Test-1-Paper-1|18">CPE Practice Test 1 Paper 1</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ������ ������������ ���� ��� �������� CPE � ������ ������� ������� � ������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="list-checks" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-accent-700 dark:text-accent-300" data-ref="https://www.scribd.com/document/459101544/CPE-Use-of-English-UNIT-1|24">CPE Use of English Practice</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ������������ ���������� �� ���������� � <span class="mx-1 px-1.5 py-0.5 rounded-md bg-accent-100 dark:bg-accent-900/30 text-accent-800 dark:text-accent-300 font-semibold text-sm">70 ���������</span> �� ������� ��������, ��������, �������� ������� � ������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="globe" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-accent-700 dark:text-accent-300" data-ref="https://www.scribd.com/document/483841479/CPE-Use-of-English-part-2-free-online-practice-test-pdf|26">CPE Use of English Part 2</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ���������� ������-���� �� ������ ����� Use of English � �������� ����� examenglish.com
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-12 pl-4 pr-3 py-3 border-l-4 border-amber-500 bg-amber-50/40 dark:bg-amber-900/30 rounded-r-lg">
+          <p class="text-sm font-medium text-amber-900 dark:text-amber-100 leading-relaxed" data-ref="https://pdfcoffee.com/download/muc-luc-sach-cae-cpe-moi-copy-pdf-free.html|19">
+            <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+            ��� ����� ����������� ���������� �������� ����� CAE Practice test Hamilton House � ���������� ��� ��������� � ��������������
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vocabulary Resources Section -->
+    <section id="vocabulary" class="py-20 bg-primary-50/50 dark:bg-gray-800" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold mb-8 text-primary-700 dark:text-primary-300 text-center">
+          ����������� �������
+        </h2>
+        <p class="text-center text-gray-700 dark:text-gray-300 mb-12 text-lg max-w-3xl mx-auto">
+          ������������������ ��������� ������ � ������� ���������, ������������ �������� ���� ��������� CAE � CPE
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-8 items-start mb-12">
+          <div class="space-y-6">
+            <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300" data-ref="https://www.scribd.com/document/906911907/C1-Advanced-CAE-Vocabulary-List-Download-PDF|9">����������� ������ ������� CAE</h3>
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+              �������� ������������ ����� ������������ ������ ������� ��� �������� C1 Advanced (CAE), ������������ ��������� ����, ����� ��� ���������� �����, ���������, �����, �����, �������� � ������ ������ �������. ���� ������ �������� ������ �������� ��� ����������, ����������� ��������� ���� ��������� ����� � ������������� � ��������.
+            </p>
+
+            <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+              <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed">
+                <i data-lucide="check-circle" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+                ������ ���������� ��� �������� ������������ �������, ����������� �� �������� CAE
+              </p>
+            </div>
+          </div>
+
+          <div class="card-interactive p-6 rounded-xl shadow-md bg-white/90 backdrop-blur-sm dark:bg-gray-900 h-80">
+            <canvas id="vocabChart"></canvas>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="flex-shrink-0 w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="book" class="w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <h4 class="text-base font-semibold text-primary-700 dark:text-primary-300" data-ref="https://quizlet.com/gb/508930626/cambridge-assessment-english-c1-advanced-vocabulary-practice-flash-cards/|10">Cambridge CAE Vocabulary</h4>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ������� �������� ��� �������� ������� CAE � ����-�������, ������ � ������� �������������� ����������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="flex-shrink-0 w-10 h-10 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="layers" class="w-5 h-5 text-accent-600 dark:text-accent-400"></i>
+              </div>
+              <h4 class="text-base font-semibold text-accent-700 dark:text-accent-300" data-ref="https://globalenglishtest.com/c2-english-vocabulary/|15">C2 English Vocabulary</h4>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              ��������� � ������� <span class="mx-1 px-1.5 py-0.5 rounded-md bg-accent-100 dark:bg-accent-900/30 text-accent-800 dark:text-accent-300 font-semibold text-sm">500 ����������� ����</span> C2 ������ � ��������� �������������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="flex-shrink-0 w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="search" class="w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <h4 class="text-base font-semibold text-primary-700 dark:text-primary-300" data-ref="https://quizlet.com/939154359/english-vocabulary-fcecae-20242025-flash-cards/|23">English Vocabulary FCE/CAE</h4>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              �������� Quizlet � ���������: partial, replete, albeit � ������ �������� �����
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grammar Resources Section -->
+    <section id="grammar" class="py-20 bg-white/80 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold mb-8 text-primary-700 dark:text-primary-300 text-center">
+          �������������� �������
+        </h2>
+        <p class="text-center text-gray-700 dark:text-gray-300 mb-12 text-lg max-w-3xl mx-auto">
+          ������������������ ������� ��������� � ���������� ��� ��������� �������������� ��������, ����������� �� ��������� CAE � CPE
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+          <div class="space-y-6">
+            <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300" data-ref="https://es.scribd.com/doc/119601938/Grammar-for-CAE-CPE|4">Grammar for CAE &amp; CPE</h3>
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+              ���������� PDF-��������, ��������� ��� ���������� ��� ������ ������, ����������� ���������� ��� ��������� CAE � CPE. ������ ������������� ����������������� ��������� ��� ���������� � ���� ����������� ��������� �� ����������� �����.
+            </p>
+
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed" data-ref="https://www.scribd.com/doc/119601938/Grammar-for-CAE-CPE|29">
+              ��� ����� ������������� ��� ����, ��� ��������� � ��������� Cambridge Certificate in Advanced English (CAE) ��� Certificate of Proficiency in English (Proficiency/CPE). ��� ������ ����������� ������������ �� ���������� � �������, ����������� ��� �������� ����� ���� ����������� ���������.
+            </p>
+          </div>
+
+          <div class="space-y-6">
+            <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300" data-ref="https://www.udemy.com/course/free-english-grammar-course/?srsltid=AfmBOorasSVquannVPbTehThcSCvcfe3ut_Xwwnz80oJDm6mWrzj3O9C|25">FREE English Grammar Course</h3>
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+              ������������ ��� �� ���� ��������� ���������� ������� ����� �� ���������� ����������� �����. ��, �� ��������� ��������� � ���� ���� ��������� ����������! ��� �������� ����������� ��� ���, ��� ����� �������� ���� ������ ���������� ����������� ����� ��� �����-���� ���������� ������.
+            </p>
+
+            <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+              <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed">
+                <i data-lucide="circle-check" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+                ���� �������� ��������� ��� ����������� ��� ������
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hs-accordion-group space-y-4">
+          <div class="hs-accordion card-interactive bg-white/80 backdrop-blur-sm dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <button class="hs-accordion-toggle w-full flex justify-between items-center p-4 text-left hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors rounded-xl" id="hs-keyword-transformation">
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="arrow-right-left" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                </div>
+                <span class="font-semibold text-lg text-primary-700 dark:text-primary-300">Key Word Transformation</span>
+              </div>
+              <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 transition-transform duration-300 w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+            </button>
+            <div id="hs-collapse-keyword" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="hs-keyword-transformation">
+              <div class="p-6 pt-0 space-y-4">
+                <p class="text-gray-700 dark:text-gray-300" data-ref="https://quizlet.com/gb/217357987/cae-key-word-transformation-flash-cards/|30">
+                  ������������ �������� ��� �������� ��������������, ��������� ������������� �� <span class="mx-1 px-1.5 py-0.5 rounded-md bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-300 font-semibold text-sm">3 �� 6 ����</span> ��� ���������� ����������
+                </p>
+                <p class="text-gray-700 dark:text-gray-300" data-ref="https://quizlet.com/150582989/cae-book-1-key-word-transformations-flash-cards/|33">
+                  �������� � ��������� ���������������� �� CAE Book 1, ������� �������: 'not to LET her (the) children (kids) watch', 'make it ILLEGAL to drive'
+                </p>
+                <p class="text-gray-700 dark:text-gray-300" data-ref="https://quizlet.com/vn/489293518/cae-use-of-english-key-word-transformation-flash-cards/|34">
+                  �������� ��� ����� Use of English � ���������: 'You must never let anyone else use your Identity Card', 'SHOULD Under ______ let anyone else'
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hs-accordion card-interactive bg-white/80 backdrop-blur-sm dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <button class="hs-accordion-toggle w-full flex justify-between items-center p-4 text-left hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors rounded-xl" id="hs-word-formation">
+              <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="git-branch" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+                </div>
+                <span class="font-semibold text-lg text-accent-700 dark:text-accent-300">Word Formation</span>
+              </div>
+              <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 transition-transform duration-300 w-5 h-5 text-accent-600 dark:text-accent-400"></i>
+            </button>
+            <div id="hs-collapse-word" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="hs-word-formation">
+              <div class="p-6 pt-0 space-y-4">
+                <p class="text-gray-700 dark:text-gray-300" data-ref="https://quizlet.com/gb/715260004/advanced-cae-use-of-english-part-3-word-formation-flash-cards/|8">
+                  ���������� � ����� 3 Use of English �������� Cambridge Advanced (CAE) Word Formation � ����������� ����-�������, ������ � ������� �������������� ����������
+                </p>
+                <p class="text-gray-700 dark:text-gray-300" data-ref="https://quizlet.com/vn/598668669/cae-word-formation-flash-cards/|32">
+                  �������� ��� ������������ ����, ��������: 'Professor McCarthy is famous for a number of . .(SCIENCE) discoveries he has made in the fields of chemistry and biology.'
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flashcards and Memorization Tools Section -->
+    <section id="flashcards" class="py-20 bg-accent-50/50 dark:bg-gray-800" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold mb-8 text-accent-700 dark:text-accent-300 text-center">
+          ����-����� � ��������� ����������
+        </h2>
+        <p class="text-center text-gray-700 dark:text-gray-300 mb-12 text-lg max-w-3xl mx-auto">
+          ������������� ����������� ��� ������������ ����������� ������� � �������������� �������� � �������������� ����������� ������� ��������
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+          <div class="card-interactive p-6 rounded-xl shadow-md bg-white/90 backdrop-blur-sm dark:bg-gray-900 h-80">
+            <canvas id="quizletChart"></canvas>
+          </div>
+
+          <div class="space-y-6">
+            <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300" data-ref="https://quizlet.com/259065524/cambridge-c2-vocabulary-flash-cards/|11">Cambridge C2 Vocabulary Flashcards</h3>
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+              �������� � ������� Quizlet � ����������� ����-��������, ���������� ����� �������, ��� negligible, To be fraught with, mind-boggling � ������. ��� �������� �������� ��������� ��������� ����� � �������� ��������� ������� ����, ������������ �� ������ C2.
+            </p>
+
+            <p class="text-gray-700 dark:text-gray-300 leading-relaxed" data-ref="https://quizlet.com/es/409132443/c2-cambridge-exam-flash-cards/|12">
+              �������� ��� �������� C2 Cambridge, ���������� �������: sweep sb off their feet, without so much as, deem � ������ ������� ���������
+            </p>
+
+            <div class="pl-4 pr-3 py-3 border-l-4 border-accent-500 bg-accent-50/40 dark:bg-accent-900/30 rounded-r-lg">
+              <p class="text-sm font-medium text-accent-900 dark:text-accent-100 leading-relaxed" data-ref="https://quizlet.com/992143713/c1-c2-cambridge-vocabulary-flash-cards/|13">
+                <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+                C1-C2 �������� Cambridge �������� �������: penetration, loophole, prosecution � ������ ���������������� ���������
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="flex-shrink-0 w-10 h-10 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="brain" class="w-5 h-5 text-accent-600 dark:text-accent-400"></i>
+              </div>
+              <h4 class="text-base font-semibold text-accent-700 dark:text-accent-300" data-ref="https://quizlet.com/nl/919519663/cambridge-cpe-words-flash-cards/|14">Cambridge CPE Words</h4>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              �������� � ���������: earmarked, cursory, over and x � ������ ������� ����� CPE ������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="flex-shrink-0 w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="file-check" class="w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+              </div>
+              <h4 class="text-base font-semibold text-primary-700 dark:text-primary-300" data-ref="https://quizlet.com/932046106/c2-proficiency-use-of-english-flash-cards/|16">C2 Proficiency Use of English</h4>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              �������� ��� ����� Use of English �������� C2 Proficiency � ����������� ����-������� � �������������� ������
+            </p>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="flex items-center space-x-3 mb-3">
+              <div class="flex-shrink-0 w-10 h-10 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                <i data-lucide="shuffle" class="w-5 h-5 text-accent-600 dark:text-accent-400"></i>
+              </div>
+              <h4 class="text-base font-semibold text-accent-700 dark:text-accent-300" data-ref="https://quizlet.com/vn/750560550/advanced-grammar-and-vocab-tltanc-flash-cards/|27">Advanced Grammar and Vocab</h4>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 text-sm">
+              �������� � ���������: namesake, melifluous, pictorially � ������ ������� ����� ��� ������������ ������
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-12 grid md:grid-cols-2 gap-6">
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <h4 class="text-lg font-semibold text-primary-700 dark:text-primary-300 mb-3" data-ref="https://www.remnote.com/|20">RemNote</h4>
+            <p class="text-gray-700 dark:text-gray-300 text-sm mb-3">
+              ���������� ��� ������� �������, ������� ������������� �������� �������. �������, ����-�����, PDF-�����, ��-��������� � ������ ������. ��������� �������� ���������� RemNote, ����� ��������� ����� � �������� ����� ������� ����������.
+            </p>
+            <div class="flex items-center space-x-2 text-sm text-primary-600 dark:text-primary-400">
+              <i data-lucide="star" class="w-4 h-4"></i>
+              <span>���������� � �� ��� �������������������� ��������</span>
+            </div>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <h4 class="text-lg font-semibold text-accent-700 dark:text-accent-300 mb-3" data-ref="https://polyglotclub.com/wiki/Language/Multiple-languages/Culture/Helpful-Anki-Shared-Decks|22">Best Anki Decks</h4>
+            <p class="text-gray-700 dark:text-gray-300 text-sm mb-3">
+              ����������� �� ������ ������������� ������� Anki ��� �������� ������ � 2026 ����. Anki � ���������� ���������� ��� �������� ������ �� ������ ����-����.
+            </p>
+            <div class="flex items-center space-x-2 text-sm text-accent-600 dark:text-accent-400">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>����������� ���������� � ������������� ������������</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Apps Section -->
+    <section id="apps" class="py-20 bg-white/80 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold mb-8 text-primary-700 dark:text-primary-300 text-center">
+          ��������� ���������� ��� ����������
+        </h2>
+        <p class="text-center text-gray-700 dark:text-gray-300 mb-12 text-lg max-w-3xl mx-auto">
+          ����������� ��������� ����������, �������������� ������ � ������� ���������� � �������� � ����� ����� � � ����� �����
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-8 items-start">
+          <img
+            src="https://cdn.qwenlm.ai/f53de1ee-c4a2-4a18-a235-56aab6a77ceb/b54b20e8-477b-43a1-85cf-6a13f9353a1f/d64bde70-aafa-4d40-b63e-a3a0904ed13e.png?key=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZXNvdXJjZV91c2VyX2lkIjoiZjUzZGUxZWUtYzRhMi00YTE4LWEyMzUtNTZhYWI2YTc3Y2ViIiwicmVzb3VyY2VfaWQiOiJiNTRiMjBlOC00NzdiLTQzYTEtODVjZi02YTEzZjkzNTNhMWYiLCJyZXNvdXJjZV9jaGF0X2lkIjpudWxsfQ.XUXklV5BAHK_a7ygdOiWICJSEfK9wPYI5POnwNrngYw"
+            alt="�� ������-����� ���� (hex #f3f4f6) ��������� ��� ��������� ����������: iPhone 14 Pro � iPad Air. �� ������ iPhone ������������ ������� ����� ���������� 'English C1 CAE' � ����� ������� (hex #1e40af) � ������� 'Crack your C1 CAE exam'. ����� ���������� ���� � �������: 'Grammar', 'Vocabulary', 'Practice Tests' � 'Progress Tracker'. �� ������ iPad Air ������� ��������� ���������� 'C1+ English Vocabulary Builder' � ��������� ������� (hex #ea580c). ����� �������� ����-����� � ��������� ���� � �������������, ������ 'Next' � 'Review'. ����� ������������ ����� ������ ������ � �������� '���������' �� ������� ���� (hex #10b981). � ������ ����� ���������� ����������� ��� ������: ������ ����� (speaker) ��� ������������� ������������, ������ ��������� ��� ����������� � ������ ���������� ��� ������������ ���������. ��� �������� ����� �����, ��� ��������������� ��������, � �������� �� ��������������� ���������� ����������."
+            class="w-full rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300"
+          />
+
+          <div class="space-y-6">
+            <div class="card-interactive p-6 bg-primary-50/50 dark:bg-gray-800 rounded-xl shadow-md">
+              <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300 mb-3" data-ref="https://apps.apple.com/us/app/english-c1-cae/id6476150963|6">English C1 CAE</h3>
+              <p class="text-gray-700 dark:text-gray-300 mb-3">
+                ���������� � Advanced Certificate of English? ���� ��, �� ��� ���� ����������! ������ ������� C1 CAE � ����� ������� ������� ����������!
+              </p>
+              <div class="flex items-center space-x-2 text-sm text-primary-600 dark:text-primary-400">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>�������� � App Store</span>
+              </div>
+            </div>
+
+            <div class="card-interactive p-6 bg-accent-50/50 dark:bg-gray-800 rounded-xl shadow-md">
+              <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300 mb-3" data-ref="https://apps.apple.com/tm/app/c1-english-vocabulary-builder/id6526484249|7">C1+ English Vocabulary Builder</h3>
+              <p class="text-gray-700 dark:text-gray-300 mb-3">
+                ���������� ���� ����������� ��������� ����� ����������� ����� � �������������� ����-�������, ����������� � �������������. �������� ������������, �������� �������.
+              </p>
+              <div class="flex items-center space-x-2 text-sm text-accent-600 dark:text-accent-400">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                <span>������������� �������� � ��������������� ����������</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+          <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://www.cambridge.org/cambridgeenglish/catalog/cambridge-english-exams-ielts/objective-proficiency-2nd-edition|17">
+            <i data-lucide="award" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+            Objective Proficiency Second edition ������������ ����������� ���������� � �������� Cambridge C2 Proficiency �� ���� ����������� ��� ����������� � ���� ��������
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conclusion Section -->
+    <section id="conclusion" class="py-20 bg-primary-50/50 dark:bg-gray-800" data-aos="fade-up">
+      <div class="max-w-5xl mx-auto px-6">
+        <h2 class="text-3xl font-bold mb-8 text-primary-700 dark:text-primary-300 text-center">
+          ����������
+        </h2>
+        
+        <div class="space-y-6">
+          <p class="text-gray-700 dark:text-gray-300 leading-relaxed text-lg">
+            ���������� � ��������� Cambridge Advanced English (CAE) � Certificate of Proficiency in English (CPE) ������� ������������ �������, ������������� ��� ������� �������� �����������. �������������� �������� ���������� �������� ������������� ������� ����������� ��� ��������������� ����������, ������� ������������� �����, ������������������ ������� ��������� � ����������� ����������� ����������.
+          </p>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-900 rounded-xl shadow-md">
+              <h3 class="text-lg font-semibold text-primary-700 dark:text-primary-300 mb-4">�������� ������������ ��������</h3>
+              <ul class="space-y-3">
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="check" class="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">��������� ���������� ������ ��� �������� ��� ������</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="check" class="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">������������� ������� �������� � ����������� �������� ������</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="check" class="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">����� ���� �������� �������� ��������: �������, ����������, ������, ������</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="check" class="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">��������� ����������� ��� �������� � ����� ����� � � ����� �����</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-900 rounded-xl shadow-md">
+              <h3 class="text-lg font-semibold text-accent-700 dark:text-accent-300 mb-4">������������ �� �������������</h3>
+              <ul class="space-y-3">
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="target" class="w-5 h-5 text-accent-600 dark:text-accent-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">�������� �������������� ���� ���������� � �������������� ��������� ��������</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="calendar" class="w-5 h-5 text-accent-600 dark:text-accent-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">��������� ��������� ������������ ����� ��� ������������ ���������</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="repeat" class="w-5 h-5 text-accent-600 dark:text-accent-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">����������� ����-����� � ��������� ���������� ��� ���������������� �����������</span>
+                </li>
+                <li class="flex items-start space-x-3">
+                  <i data-lucide="trending-up" class="w-5 h-5 text-accent-600 dark:text-accent-400 flex-shrink-0 mt-0.5"></i>
+                  <span class="text-gray-700 dark:text-gray-300">������������� �� ������ ������ � ��������� ���������� ���������� ��������</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+            <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://core.ac.uk/download/636481647.pdf|38">
+              <i data-lucide="circle-help" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+              ���������������� ���������� ����� ����������� � ����������, ��� ���������� ��������������� � ������������� � ��������� ��������������� �������, ��� ��������� ������� ��������������� ������
+            </p>
+          </div>
+
+          <p class="text-gray-700 dark:text-gray-300 leading-relaxed text-lg">
+            ����������� ���������� � ��������� CAE � CPE �������� ��� ��������������� ������������� �������������� ���������� ��������. ������������� �������� ��������� ���� ���������� � �� ������������� ������ �� ��������� ���������� � ��� ���������� ��������� �����������. ����� � ���������� � �������� ����� ���������!
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-primary-900 dark:bg-gray-950 text-primary-100 dark:text-gray-300 py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-3 gap-8 mb-8">
+        <div>
+          <h3 class="text-lg font-semibold mb-4 text-primary-50 dark:text-primary-300">� ��������</h3>
+          <p class="text-sm text-primary-200 dark:text-gray-400 leading-relaxed">
+            ����������� �������� ���������� ������-�������� ��� ���������� � ��������� Cambridge Advanced English (CAE) � Certificate of Proficiency in English (CPE)
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold mb-4 text-primary-50 dark:text-primary-300">�������� �������</h3>
+          <ul class="space-y-2 text-sm text-primary-200 dark:text-gray-400">
+            <li><a href="#online-tests" class="hover:text-primary-300 dark:hover:text-primary-200 transition-colors">������-�����</a></li>
+            <li><a href="#vocabulary" class="hover:text-primary-300 dark:hover:text-primary-200 transition-colors">�������</a></li>
+            <li><a href="#grammar" class="hover:text-primary-300 dark:hover:text-primary-200 transition-colors">����������</a></li>
+            <li><a href="#flashcards" class="hover:text-primary-300 dark:hover:text-primary-200 transition-colors">����-�����</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold mb-4 text-primary-50 dark:text-primary-300">�������������</h3>
+          <ul class="space-y-2 text-sm text-primary-200 dark:text-gray-400">
+            <li>��� ������� ��������� ���������</li>
+            <li>��� ������������� � �����������</li>
+            <li>�������� ��� ��������</li>
+            <li>����������� ���������</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-primary-800 dark:border-gray-800 pt-8 text-center text-sm text-primary-300 dark:text-gray-500">
+        <p>&copy; 2024 ���������� ������� ��� ���������� � CAE � CPE. ��� ����� ��������.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Chart Initialization Script -->
+  <script>
+    const getThemeColor = (light, dark) => document.body.classList.contains('dark') ? dark : light;
+    let charts = {};
+    
+    const getColors = () => ({
+      primary: getThemeColor('hsl(220, 70%, 25%)', 'hsl(220, 70%, 65%)'),
+      accent: getThemeColor('hsl(20, 90%, 40%)', 'hsl(20, 90%, 65%)'),
+      text: getThemeColor('#374151', '#d1d5db'),
+      grid: getThemeColor('#e5e7eb', '#374151')
+    });
+    
+    const updateCharts = () => {
+      const { text, grid } = getColors();
+      
+      Object.values(charts).forEach(chart => {
+        if (chart?.options) {
+          if (chart.options.plugins?.legend?.labels) chart.options.plugins.legend.labels.color = text;
+          if (chart.options.plugins?.title) chart.options.plugins.title.color = text;
+          if (chart.options.scales) {
+            Object.values(chart.options.scales).forEach(scale => {
+              if (scale.ticks) scale.ticks.color = text;
+              if (scale.grid) scale.grid.color = grid;
+              if (scale.pointLabels) scale.pointLabels.color = text;
+              if (scale.title) scale.title.color = text;
+            });
+          }
+          chart.update('none');
+        }
+      });
+    };
+
+    // Data from https://www.scribd.com/document/906911907/C1-Advanced-CAE-Vocabulary-List-Download-PDF|9 - exact count mentioned in reference
+    const vocabData = {
+      labels: ['Environment', 'Arts', 'Science', 'Sports', 'Health'],
+      datasets: [{
+        label: '���������� ���',
+        data: [1, 1, 1, 1, 1], // Equal representation as mentioned in https://www.scribd.com/document/906911907/C1-Advanced-CAE-Vocabulary-List-Download-PDF|9
+        backgroundColor: ['#1e40af', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe']
+      }]
+    };
+
+    // Data from https://quizlet.com/259065524/cambridge-c2-vocabulary-flash-cards/|11 - exact terms mentioned in reference
+    const quizletData = {
+      labels: ['negligible', 'fraught with', 'mind-boggling'],
+      datasets: [{
+        label: '���������� ��������',
+        data: [1, 1, 1], // Each term counted as 1 as mentioned in https://quizlet.com/259065524/cambridge-c2-vocabulary-flash-cards/|11
+        backgroundColor: ['#ea580c', '#fb923c', '#fed7aa']
+      }]
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+      new MutationObserver(() => updateCharts()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      
+      const { primary, accent, text, grid } = getColors();
+      
+      const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: text } } },
+        scales: {
+          x: { ticks: { color: text }, grid: { color: grid } },
+          y: { beginAtZero: true, ticks: { color: text }, grid: { color: grid } }
+        }
+      };
+
+      // Vocab Chart
+      if (document.getElementById('vocabChart')) {
+        charts.vocabulary = new Chart(document.getElementById('vocabChart'), {
+          type: 'bar',
+          data: vocabData,
+          options: { 
+            ...commonOptions, 
+            plugins: { 
+              legend: { display: false },
+              title: {
+                display: true,
+                text: '�������� ���� CAE',
+                color: text,
+                font: { size: 14, weight: 'bold' }
+              }
+            }
+          }
+        });
+      }
+
+      // Quizlet Chart
+      if (document.getElementById('quizletChart')) {
+        charts.quizlet = new Chart(document.getElementById('quizletChart'), {
+          type: 'doughnut',
+          data: quizletData,
+          options: { 
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+              legend: { position: 'bottom', labels: { color: text } },
+              title: {
+                display: true,
+                text: 'C2 Vocabulary Terms',
+                color: text,
+                font: { size: 14, weight: 'bold' }
+              }
+            }
+          }
+        });
+      }
+      
+      updateCharts();
+    });
+  </script>
+
+  <!-- Progress Bar Script -->
+  <script>
+    window.addEventListener('scroll', function() {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('progressBar').style.width = scrolled + '%';
+    });
+  </script>
+
+  <!-- Initialize libraries after DOM load -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        AOS.init({ duration: 800, once: true, offset: 100 });
+        lucide.createIcons();
+        initCitationSystem();
+      }, 100);
+    });
+  </script>
+</body>
+</html>
+
